@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QRCreate Pro - Generador de Códigos QR para Empleo</title>
+    
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cstyle%3Epath %7B fill: %231d2b53; %7D @media (prefers-color-scheme: dark) %7B path %7B fill: %23e0e0ff; %7D %7D%3C/style%3E%3Cpath d='M10 10h30v30H10zM15 15v20h20V15z M60 10h30v30H60zM65 15v20h20V15z M10 60h30v30H10zM15 65v20h20V65z M60 60h8v8h-8z M72 60h8v8h-8z M84 60h8v8h-8z M60 72h8v8h-8z M72 72h8v8h-8z M84 72h8v8h-8z M60 84h8v8h-8z M72 84h8v8h-8z M84 84h8v8h-8z'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #1d2b53;
+            --text-secondary: #4f4f81;
+            --accent-primary: #3b3bff;
+            --accent-secondary: #7678ed;
+            --shadow-color: rgba(60, 60, 150, 0.15);
+            --input-bg: rgba(255, 255, 255, 0.5);
+            --contrast-good: #28a745;
+            --contrast-ok: #ffc107;
+            --contrast-bad: #dc3545;
+        }
+        body[data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #232526 0%, #414345 100%);
+            --glass-bg: rgba(0, 0, 0, 0.2);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #e0e0ff;
+            --text-secondary: #a8a8c3;
+            --accent-primary: #8a8aff;
+            --accent-secondary: #9a9cff;
+            --shadow-color: rgba(0, 0, 0, 0.25);
+            --input-bg: rgba(0, 0, 0, 0.2);
+            --contrast-good: #38c556;
+            --contrast-ok: #ffd03b;
+            --contrast-bad: #f85162;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg-gradient); min-height: 100vh; color: var(--text-primary); transition: background 0.4s ease, color 0.4s ease; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        .header {
+            padding: 30px 40px;
+            background: var(--glass-bg);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 var(--shadow-color);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            transition: transform 0.1s ease;
+            transform-style: preserve-3d;
+        }
+        .header-content { text-align: left; }
+        .header h1 { font-size: 3.2em; font-weight: 700; margin-bottom: 10px; background: linear-gradient(45deg, var(--accent-secondary), var(--text-primary), var(--accent-secondary)); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 4s ease infinite; }
+        @keyframes gradientShift { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+        .header .subtitle { font-size: 1.1em; color: var(--text-secondary); max-width: 600px; line-height: 1.6; }
+        
+        .theme-toggle-button {
+            background-color: var(--input-bg);
+            border: 2px solid var(--glass-border);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 4px 15px var(--shadow-color);
+            padding: 0;
+        }
+        .theme-toggle-button:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 6px 20px var(--shadow-color);
+        }
+        
+        /* CAMBIADO: Estilos aplicados a los SPAN con emojis en lugar de a los SVG */
+        .theme-toggle-button span {
+            font-size: 26px; /* Tamaño del emoji */
+            position: absolute;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.4s ease;
+            /* El color del emoji se hereda automáticamente */
+        }
+        #sun-icon { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+        #moon-icon { transform: translateY(40px) scale(0) rotate(-90deg); opacity: 0; }
+        body[data-theme="dark"] #sun-icon { transform: translateY(-40px) scale(0) rotate(90deg); opacity: 0; }
+        body[data-theme="dark"] #moon-icon { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+        #theme-toggle { display: none; }
+
+        .main-content { display: grid; grid-template-columns: 1fr 380px; gap: 40px; margin-bottom: 40px; }
+        .panel { background: var(--glass-bg); padding: 30px; border-radius: 24px; box-shadow: 0 8px 32px 0 var(--shadow-color); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--glass-border); transition: all 0.4s ease; }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .panel h2 { margin-bottom: 0; }
+        .preview-panel { position: sticky; top: 20px; height: fit-content; text-align: center; }
+        .control-group { margin-bottom: 25px; }
+        .control-group label { display: block; margin-bottom: 10px; font-weight: 600; color: var(--text-secondary); font-size: 1.1em; }
+        .control-group input, .control-group select, .control-group textarea { width: 100%; padding: 12px 15px; border: 1px solid transparent; border-radius: 12px; font-size: 16px; font-family: 'Poppins', sans-serif; transition: all 0.3s ease; background: var(--input-bg); color: var(--text-primary); }
+        .control-group input:focus, .control-group select:focus, .control-group textarea:focus { outline: none; border-color: var(--accent-secondary); box-shadow: 0 0 0 3px rgba(138, 138, 255, 0.3); background: transparent; }
+        textarea { resize: vertical; }
+        .color-input { height: 50px !important; cursor: pointer; padding: 5px !important; }
+        .divider { height: 1px; background: var(--glass-border); margin: 30px 0; }
+        .advanced-controls { padding-top: 10px; }
+        .advanced-toggle { background: none; border: none; color: var(--accent-secondary); font-weight: 600; font-size: 1em; cursor: pointer; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; transition: color 0.3s ease; }
+        .advanced-toggle:hover { color: var(--accent-primary); } #toggleIcon { transition: transform 0.3s ease; }
+        .range-group { display: flex; align-items: center; gap: 15px; }
+        input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1; height: 8px; background: var(--input-bg); border-radius: 4px; outline: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-primary); cursor: pointer; }
+        .range-value { background: var(--accent-primary); color: white; padding: 5px 12px; border-radius: 15px; font-size: 0.9em; min-width: 60px; text-align: center; }
+        .selector-group-title { display: flex; align-items: center; gap: 8px; font-size: 1.1em; font-weight: 600; color: var(--text-secondary); margin-bottom: 15px; }
+        .visual-selector { display: flex; gap: 20px; justify-content: flex-start; }
+        .visual-option { cursor: pointer; width: 125px; } 
+        .visual-option input { display: none; }
+        .visual-preview { width: 100%; height: 120px; border: 3px solid var(--glass-border); border-radius: 20px; transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 15px; background: var(--input-bg); }
+        .visual-option:hover .visual-preview { border-color: var(--accent-secondary); transform: translateY(-5px); }
+        .visual-option input:checked + .visual-preview { border-color: var(--accent-primary); background: var(--glass-bg); box-shadow: 0 8px 25px rgba(59, 59, 255, 0.2); transform: translateY(-5px); }
+        .visual-preview span { font-size: 0.9em; font-weight: 600; color: var(--text-secondary); text-align: center; transition: color 0.2s ease-in-out; }
+        .visual-option input:checked + .visual-preview span { color: var(--accent-primary); }
+        .preview-icon { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
+        .mini-qr { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; width: 30px; height: 30px; }
+        .mini-qr-dot { background-color: var(--text-secondary); transition: background-color 0.2s ease-in-out; }
+        .visual-option input:checked + .visual-preview .mini-qr-dot { background-color: var(--accent-primary); }
+        .mini-qr-dot:nth-child(3), .mini-qr-dot:nth-child(8), .mini-qr-dot:nth-child(10), .mini-qr-dot:nth-child(15), .mini-qr-dot:nth-child(18), .mini-qr-dot:nth-child(22) { background-color: transparent !important; }
+        .icon-bg-white { width: 48px; height: 48px; background: #fff; border: 1px solid #ddd; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .icon-bg-transparent { width: 48px; height: 48px; border-radius: 8px; background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0px; display: flex; align-items: center; justify-content: center; }
+        .icon-frame-none { width: 48px; height: 48px; border: 3px dashed var(--text-secondary); border-radius: 8px; transition: all 0.2s ease-in-out; display: flex; align-items: center; justify-content: center; }
+        .visual-option input:checked + .visual-preview .icon-frame-none { border-color: var(--accent-primary); }
+        .icon-frame-card { width: 52px; height: 52px; background-color: rgba(255,255,255,0.5); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        body[data-theme="dark"] .icon-frame-card { background-color: rgba(0,0,0,0.2); }
+        .icon-frame-elegant { width: 52px; height: 52px; border: 4px solid var(--text-secondary); border-radius: 10px; display: flex; justify-content: center; align-items: center; transition: border-color 0.2s ease-in-out; }
+        .visual-option input:checked + .visual-preview .icon-frame-elegant { border-color: var(--accent-primary); }
+        .btn-inspire { padding: 8px 16px; font-size: 0.9em; font-weight: 600; border-radius: 20px; background: none; border: 2px solid var(--accent-secondary); color: var(--accent-secondary); cursor: pointer; transition: all 0.3s ease; }
+        .btn-inspire:hover { background: var(--accent-secondary); color: white; transform: scale(1.05); }
+        .contrast-checker { font-size: 0.9em; font-weight: 600; padding: 5px 10px; border-radius: 8px; text-align: center; margin-top: 10px; transition: all 0.3s ease; }
+        .contrast-checker.good { background-color: var(--contrast-good); color: white; }
+        .contrast-checker.ok { background-color: var(--contrast-ok); color: #333; }
+        .contrast-checker.bad { background-color: var(--contrast-bad); color: white; }
+        #qr-container-wrapper { padding: 20px; transition: all 0.3s ease; }
+        #qrPreview { width: 100%; max-width: 300px; aspect-ratio: 1 / 1; margin: 0 auto; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: all 0.3s ease; }
+        #qrPreview canvas, #qrPreview svg { width: 100% !important; height: 100% !important; }
+        .qr-placeholder { color: var(--text-secondary); text-align: center; padding: 20px; font-size: 1.2em; opacity: 0.7; }
+        .cta-text { font-size: 1.3em; font-weight: 600; color: var(--text-primary); margin-top: 20px; transition: color 0.3s ease; min-height: 1.5em; }
+        #qr-container-wrapper.frame-card { background: var(--input-bg); border-radius: 20px; border: 1px solid var(--glass-border); }
+        #qr-container-wrapper.frame-elegant { background: transparent; border: 3px solid var(--accent-primary); border-radius: 15px; }
+        .cta-text.frame-elegant-text { background: var(--accent-primary); color: white; padding: 5px 15px; border-radius: 20px; display: inline-block; }
+        .typing-caret::after { content: '❚'; display: inline-block; animation: blink-caret 0.75s step-end infinite; color: var(--accent-secondary); margin-left: 3px; }
+        @keyframes blink-caret { from, to { opacity: 1; } 50% { opacity: 0; } }
+        .btn { padding: 12px 24px; border-radius: 30px; font-size: 1em; font-weight: 600; font-family: 'Poppins', sans-serif; cursor: pointer; transition: all 0.3s ease; width: 100%; margin-top: 10px; border: 2px solid transparent; }
+        .download-buttons-container { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .btn-secondary { background: var(--input-bg); color: var(--text-secondary); border-color: var(--glass-border); box-shadow: 0 4px 15px var(--shadow-color); }
+        .btn-secondary:hover { transform: translateY(-3px); background: var(--accent-secondary); border-color: var(--accent-primary); color: white; box-shadow: 0 6px 20px rgba(60, 60, 150, 0.25); }
+        .btn-tertiary { background: transparent; color: var(--accent-secondary); border-color: var(--accent-secondary); }
+        .btn-tertiary:hover { background: var(--accent-secondary); color: white; transform: translateY(-2px); }
+        
+        @media (max-width: 992px) { .main-content { grid-template-columns: 1fr; } .preview-panel { position: static; } }
+        @media (max-width: 768px) {
+            .header { flex-direction: column; text-align: center; gap: 20px; padding: 30px 20px; }
+            .header-content { text-align: center; }
+            .header h1 { font-size: 2.5em; }
+            .header .subtitle { font-size: 1em; }
+            .panel { padding: 20px; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1>QRCreate Pro</h1>
+                <p class="subtitle">Atrae al mejor talento. Crea códigos QR únicos para tus ofertas de empleo con un llamado a la acción claro y profesional.</p>
+            </div>
+            
+            <label for="theme-toggle" class="theme-toggle-button" aria-label="Cambiar tema">
+                <input type="checkbox" id="theme-toggle">
+                <span id="sun-icon">☀️</span>
+                <span id="moon-icon">🌙</span>
+            </label>
+        </header>
+
+        <div class="main-content">
+            <div class="controls-panel panel">
+                <div class="panel-header">
+                    <h2>Personaliza tu QR</h2>
+                    <button id="inspire-me-btn" class="btn-inspire">✨ Inspírame</button>
+                </div>
+                
+                <h3 class="section-title">1. Contenido y Diseño</h3>
+                <div class="control-group">
+                    <label for="url">🔗 URL de la oferta</label>
+                    <textarea id="url" rows="3" placeholder="https://tuempresa.com/empleo/oferta-123"></textarea>
+                </div>
+                <div class="control-group">
+                    <label for="fgColor">🎨 Color del QR</label>
+                    <input type="color" id="fgColor" value="#1d2b53" class="color-input">
+                    <div id="contrast-checker" class="contrast-checker" style="display: none;"></div>
+                </div>
+                <div class="control-group">
+                    <label for="dotStyle">✨ Forma de los puntos</label>
+                    <select id="dotStyle">
+                        <option value="square" selected>Cuadrados</option> <option value="dots">Puntos</option> <option value="rounded">Redondeados</option>
+                        <option value="extra-rounded">Muy Redondeados</option> <option value="classy">Clásico</option> <option value="classy-rounded">Clásico Redondeado</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <div class="selector-group-title">⚪ Fondo del QR</div>
+                    <div id="background-selector" class="visual-selector">
+                        <label class="visual-option">
+                            <input type="radio" name="qrBackground" value="white" checked>
+                            <div class="visual-preview">
+                                <div class="preview-icon"><div class="icon-bg-white"></div></div>
+                                <span>Blanco</span>
+                            </div>
+                        </label>
+                        <label class="visual-option">
+                            <input type="radio" name="qrBackground" value="transparent">
+                            <div class="visual-preview">
+                                <div class="preview-icon"><div class="icon-bg-transparent"></div></div>
+                                <span>Transparente</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div class="control-group">
+                    <div class="selector-group-title">🖼️ Marco y Llamada a la Acción</div>
+                    <div id="frame-selector" class="visual-selector">
+                        <label class="visual-option">
+                            <input type="radio" name="frame" value="none" checked>
+                            <div class="visual-preview">
+                                <div class="preview-icon">
+                                    <div class="icon-frame-none">
+                                        <div class="mini-qr">
+                                            <script>for(let i=0;i<25;i++)document.write('<div class="mini-qr-dot"></div>')</script>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span>Sin Marco</span>
+                            </div>
+                        </label>
+                        <label class="visual-option">
+                            <input type="radio" name="frame" value="card">
+                            <div class="visual-preview">
+                                <div class="preview-icon">
+                                    <div class="icon-frame-card">
+                                        <div class="mini-qr">
+                                            <script>for(let i=0;i<25;i++)document.write('<div class="mini-qr-dot"></div>')</script>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span>Tarjeta</span>
+                            </div>
+                        </label>
+                         <label class="visual-option">
+                            <input type="radio" name="frame" value="elegant">
+                            <div class="visual-preview">
+                                <div class="preview-icon">
+                                    <div class="icon-frame-elegant">
+                                        <div class="mini-qr">
+                                            <script>for(let i=0;i<25;i++)document.write('<div class="mini-qr-dot"></div>')</script>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span>Elegante</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div class="control-group" id="cta-group" style="display: none;">
+                    <label>✍️ Texto de la llamada</label>
+                    <select id="cta-text">
+                        <option>¡Inscríbete aquí!</option><option>Aplica ahora</option><option>Envíanos tu CV</option>
+                        <option>Ver oferta</option><option>Únete al equipo</option><option>Trabaja con nosotros</option>
+                        <option>Tu próximo reto</option><option>Empieza tu carrera aquí</option><option>Forma parte del futuro</option>
+                        <option>Queremos conocerte</option><option>Aplica con un clic</option>
+                    </select>
+                </div>
+                
+                <div class="divider"></div>
+
+                <div class="advanced-controls">
+                    <button class="advanced-toggle" onclick="toggleAdvanced()">⚙️ Configuración Avanzada <span id="toggleIcon">▼</span></button>
+                    <div id="advancedOptions" style="display: none;">
+                        <div class="control-group">
+                            <label>📐 Tamaño del QR (px)</label>
+                            <div class="range-group">
+                                <input type="range" id="size" min="200" max="600" value="300">
+                                <span class="range-value" id="sizeValue">300px</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>🔍 Nivel de Corrección</label>
+                            <select id="errorLevel">
+                                <option value="L">Bajo</option><option value="M" selected>Medio</option>
+                                <option value="Q">Alto</option><option value="H">Muy Alto</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-panel panel">
+                <h2>Vista Previa</h2>
+                <div id="qr-container-wrapper">
+                    <div id="qrPreview"><div class="qr-placeholder"><p>🎯 Tu QR aparecerá aquí</p></div></div>
+                    <div class="cta-text" id="cta-preview-text"></div>
+                </div>
+                <div class="download-buttons-container" id="download-buttons" style="display: none;">
+                    <button class="btn btn-secondary" id="download-png-btn">PNG (con marco)</button>
+                    <button class="btn btn-tertiary" id="download-svg-btn">SVG (solo QR)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let qrCodeInstance = null;
+        let typingInterval = null; 
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const qrInputs = ['url', 'fgColor', 'dotStyle', 'size', 'errorLevel'];
+            qrInputs.forEach(id => document.getElementById(id)?.addEventListener('input', debounce(generateQR, 300)));
+            document.querySelectorAll('input[name="qrBackground"]').forEach(radio => radio.addEventListener('change', generateQR));
+            document.querySelectorAll('input[name="frame"]').forEach(radio => radio.addEventListener('change', updateFrame));
+            document.getElementById('cta-text')?.addEventListener('input', updateFrame);
+            document.getElementById('size')?.addEventListener('input', updateRangeValue);
+            updateFrame();
+            updateContrastChecker();
+            document.getElementById('inspire-me-btn')?.addEventListener('click', inspireMe);
+            document.getElementById('fgColor')?.addEventListener('input', debounce(updateContrastChecker, 200));
+            document.querySelectorAll('input[name="qrBackground"]').forEach(radio => radio.addEventListener('change', updateContrastChecker));
+            setupHoverPreview('frame-selector', 'frame', updateFrame);
+            document.getElementById('download-png-btn')?.addEventListener('click', downloadPNG);
+            document.getElementById('download-svg-btn')?.addEventListener('click', downloadSVG);
+            initHeader3DEffect();
+        });
+        
+        function initHeader3DEffect() {
+            const header = document.querySelector('.header');
+            if (!header) return;
+            header.addEventListener('mousemove', (e) => {
+                const { left, top, width, height } = header.getBoundingClientRect();
+                const x = e.clientX - left;
+                const y = e.clientY - top;
+                const rotateX = (y - height / 2) / (height / 2) * -5;
+                const rotateY = (x - width / 2) / (width / 2) * 5;
+                header.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            header.addEventListener('mouseleave', () => {
+                header.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+            });
+        }
+        
+        function typeAnimation(element, text, speed = 70) {
+            clearInterval(typingInterval);
+            let i = 0;
+            element.textContent = '';
+            element.classList.remove('typing-caret');
+            if (!text) return;
+            typingInterval = setInterval(() => {
+                if (i < text.length) {
+                    element.textContent += text.charAt(i);
+                    i++;
+                    if (i === 1) { element.classList.add('typing-caret'); }
+                } else {
+                    clearInterval(typingInterval);
+                    setTimeout(() => element.classList.remove('typing-caret'), 1500);
+                }
+            }, speed);
+        }
+
+        function updateFrame() {
+            const selectedFrame = document.querySelector('input[name="frame"]:checked').value;
+            const wrapper = document.getElementById('qr-container-wrapper');
+            const ctaGroup = document.getElementById('cta-group');
+            const ctaText = document.getElementById('cta-text').value;
+            const ctaPreview = document.getElementById('cta-preview-text');
+            wrapper.className = '';
+            ctaPreview.className = 'cta-text';
+            if (selectedFrame === 'none') {
+                ctaGroup.style.display = 'none';
+                ctaPreview.style.display = 'none';
+                clearInterval(typingInterval);
+            } else {
+                wrapper.classList.add(`frame-${selectedFrame}`);
+                ctaPreview.classList.add(`frame-${selectedFrame}-text`);
+                ctaGroup.style.display = 'block';
+                ctaPreview.style.display = 'block';
+                typeAnimation(ctaPreview, ctaText);
+            }
+        }
+        
+        function updateRangeValue(e){const t=document.getElementById(e.target.id+"Value");let n=e.target.value;"size"===e.target.id&&(n+="px"),t.textContent=n}
+        function toggleAdvanced(){const e=document.getElementById("advancedOptions"),t=document.getElementById("toggleIcon"),n="none"===e.style.display;e.style.display=n?"block":"none",t.style.transform=n?"rotate(180deg)":"rotate(0deg)"}
+        function generateQR(){const e=document.getElementById("url").value,t=document.getElementById("download-buttons");if(!e.trim())return document.getElementById("qrPreview").innerHTML='<div class="qr-placeholder"><p>🎯 Tu QR aparecerá aquí</p></div>',t.style.display="none",void(qrCodeInstance=null);const n=document.querySelector('input[name="qrBackground"]:checked').value,o=parseInt(document.getElementById("size").value),d={width:o,height:o,data:e,qrOptions:{errorCorrectionLevel:document.getElementById("errorLevel").value},dotsOptions:{color:document.getElementById("fgColor").value,type:document.getElementById("dotStyle").value},backgroundOptions:{color:"transparent"===n?"rgba(0,0,0,0)":"#ffffff"}};qrCodeInstance?qrCodeInstance.update(d):(qrCodeInstance=new QRCodeStyling(d),document.getElementById("qrPreview").innerHTML="",qrCodeInstance.append(document.getElementById("qrPreview"))),t.style.display="grid"}
+        function downloadPNG(){qrCodeInstance&&html2canvas(document.getElementById("qr-container-wrapper"),{backgroundColor:null,scale:5}).then(e=>{const t=document.createElement("a");t.download="qr-oferta-empleo.png",t.href=e.toDataURL("image/png"),t.click()})}
+        function downloadSVG(){qrCodeInstance&&qrCodeInstance.download({name:"qr-oferta-empleo",extension:"svg"})}
+        function debounce(e,t){let n;return function(...o){const d=()=>{clearTimeout(n),e(...o)};clearTimeout(n),n=setTimeout(d,t)}}
+        function setupHoverPreview(e,t,n){const o=document.getElementById(e);o&&(o.addEventListener("mouseleave",()=>{const e=o.querySelector(`input[name="${t}"]:checked`);e&&n()}),o.querySelectorAll(".visual-option").forEach(e=>{e.addEventListener("mouseenter",()=>{const o=e.querySelector("input");o&&!o.checked&&(o.checked=!0,n())})}))}
+        function updateContrastChecker(){const e=document.getElementById("fgColor").value,t=document.querySelector('input[name="qrBackground"]:checked').value,n=document.getElementById("contrast-checker");if("transparent"===t)return void(n.style.display="none");const o=getContrastRatio(hexToRgb(e),hexToRgb("#FFFFFF"));n.style.display="block",o>=7?(n.className="contrast-checker good",n.textContent="✅ Contraste Excelente"):o>=4.5?(n.className="contrast-checker ok",n.textContent="👍 Contraste Bueno"):(n.className="contrast-checker bad",n.textContent="⚠️ Bajo Contraste (difícil de escanear)")}
+        function hexToRgb(e){const t=/^#?([a-f\d])([a-f\d])([a-f\d])$/i;e=e.replace(t,(e,t,n,o)=>t+t+n+n+o+o);const n=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(e);return n?{r:parseInt(n[1],16),g:parseInt(n[2],16),b:parseInt(n[3],16)}:null}
+        function getLuminance(e,t,n){const o=[e,t,n].map(e=>(e/=255)<=.03928?e/12.92:Math.pow((e+.055)/1.055,2.4));return.2126*o[0]+.7152*o[1]+.0722*o[2]}
+        function getContrastRatio(e,t){const n=getLuminance(e.r,e.g,e.b),o=getLuminance(t.r,t.g,t.b);return(Math.max(n,o)+.05)/(Math.min(n,o)+.05)}
+        
+        function inspireMe(){
+            const colors=[{fg:"#083D77"},{fg:"#F95738"},{fg:"#2E282A"},{fg:"#344E41"},{fg:"#9A031E"},{fg:"#00B295"},{fg:"#662E9B"},{fg:"#3B3B3B"}];
+            const dotStyles=["square","dots","rounded","extra-rounded","classy","classy-rounded"];
+            const frameStyles=["none","card","elegant"];
+            const ctaSelect = document.getElementById("cta-text");
+            const randomColor = colors[Math.floor(Math.random()*colors.length)];
+            const randomDotStyle = dotStyles[Math.floor(Math.random()*dotStyles.length)];
+            const randomFrameStyle = frameStyles[Math.floor(Math.random()*frameStyles.length)];
+            if(ctaSelect && ctaSelect.options.length > 0){ ctaSelect.selectedIndex = Math.floor(Math.random() * ctaSelect.options.length); }
+            document.querySelector('input[name="qrBackground"][value="transparent"]').checked = true;
+            document.getElementById("fgColor").value = randomColor.fg;
+            document.getElementById("dotStyle").value = randomDotStyle;
+            document.querySelector(`input[name="frame"][value="${randomFrameStyle}"]`).checked = true;
+            generateQR();
+            updateFrame();
+            updateContrastChecker();
+        }
+        
+        document.addEventListener("DOMContentLoaded",()=>{
+            const themeToggle = document.getElementById("theme-toggle");
+            const currentTheme = localStorage.getItem("theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            document.body.setAttribute("data-theme", currentTheme);
+            if (currentTheme === "dark") {
+                themeToggle.checked = true;
+                document.getElementById("fgColor").value = "#e0e0ff";
+            }
+            themeToggle.addEventListener("change", function() {
+                const isChecked = this.checked;
+                const newTheme = isChecked ? "dark" : "light";
+                document.body.setAttribute("data-theme", newTheme);
+                localStorage.setItem("theme", newTheme);
+                document.getElementById("fgColor").value = isChecked ? "#e0e0ff" : "#1d2b53";
+                if (qrCodeInstance) { generateQR(); }
+            });
+        });
+    </script>
+</body>
+</html>
